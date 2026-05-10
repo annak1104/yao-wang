@@ -39,7 +39,7 @@ const fadeUp = {
 };
 
 export function LandingPage() {
-  const { services, doctors, promotions, addContact } = useYaoWangStore();
+  const { services, doctors, promotions } = useYaoWangStore();
   const { toast } = useToast();
   const {
     register,
@@ -48,10 +48,23 @@ export function LandingPage() {
     formState: { errors, isSubmitting },
   } = useForm<ContactInput>({ resolver: zodResolver(contactSchema) });
 
-  function onSubmit(values: ContactInput) {
-    addContact(values);
+  async function onSubmit(values: ContactInput) {
+    const response = await fetch("/api/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(values),
+    });
+
+    if (!response.ok) {
+      toast({
+        title: "Не вдалося надіслати запит",
+        description: "Спробуйте ще раз або зателефонуйте нам.",
+      });
+      return;
+    }
+
     toast({
-      title: "Запит на консультацію збережено",
+      title: "Запит на консультацію надіслано",
       description: "Ми скоро зв'яжемося з вами.",
     });
     reset();
