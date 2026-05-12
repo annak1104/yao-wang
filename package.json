@@ -7,14 +7,12 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "next lint"
   },
   "dependencies": {
-    "@clerk/nextjs": "^7.3.3",
     "@hookform/resolvers": "latest",
-    "@radix-ui/react-dialog": "latest",
     "@radix-ui/react-label": "latest",
     "@radix-ui/react-slot": "latest",
     "@radix-ui/react-toast": "latest",
@@ -29,8 +27,7 @@
     "react-hook-form": "latest",
     "tailwind-merge": "latest",
     "tailwindcss-animate": "latest",
-    "zod": "latest",
-    "zustand": "latest"
+    "zod": "latest"
   },
   "devDependencies": {
     "@types/node": "latest",

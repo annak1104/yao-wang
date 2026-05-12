@@ -13,17 +13,15 @@ export type Doctor = {
   photo: string;
 };
 
-export type Promotion = {
-  id: string;
-  title: string;
-  description: string;
-  date: string;
-};
-
-export type ContactRequest = {
+export type Review = {
   id: string;
   name: string;
-  phone: string;
-  message?: string;
-  createdAt: string;
+  city: string;
+  text: string;
+};
+
+export type FaqItem = {
+  id: string;
+  question: string;
+  answer: string;
 };
