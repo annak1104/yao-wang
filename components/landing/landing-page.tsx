@@ -1,5 +1,6 @@
 "use client";
 
+import { useUser } from "@clerk/nextjs";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
 import {
@@ -28,6 +29,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toaster";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SectionHeading } from "@/components/landing/section-heading";
+import { isAdminMetadata } from "@/lib/admin-auth";
 import { contactSchema, type ContactInput } from "@/lib/schemas";
 import { useYaoWangStore } from "@/lib/store";
 
@@ -41,6 +43,8 @@ const fadeUp = {
 export function LandingPage() {
   const { services, doctors, promotions } = useYaoWangStore();
   const { toast } = useToast();
+  const { user } = useUser();
+  const isAdmin = isAdminMetadata(user?.publicMetadata);
   const {
     register,
     handleSubmit,
@@ -106,12 +110,14 @@ export function LandingPage() {
             >
               Контакти
             </a>
-            <Link
-              href="/admin"
-              className="hover:text-pine dark:hover:text-cream"
-            >
-              Адмін
-            </Link>
+            {isAdmin ? (
+              <Link
+                href="/admin"
+                className="hover:text-pine dark:hover:text-cream"
+              >
+                Адмін
+              </Link>
+            ) : null}
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
