@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "@hookform/resolvers": "latest",
-    "@radix-ui/react-dialog": "latest",
     "@radix-ui/react-label": "latest",
     "@radix-ui/react-slot": "latest",
     "@radix-ui/react-toast": "latest",
@@ -28,8 +27,7 @@
     "react-hook-form": "latest",
     "tailwind-merge": "latest",
     "tailwindcss-animate": "latest",
-    "zod": "latest",
-    "zustand": "latest"
+    "zod": "latest"
   },
   "devDependencies": {
     "@types/node": "latest",

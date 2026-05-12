@@ -19,11 +19,3 @@ export type Promotion = {
   description: string;
   date: string;
 };
-
-export type ContactRequest = {
-  id: string;
-  name: string;
-  phone: string;
-  message?: string;
-  createdAt: string;
-};

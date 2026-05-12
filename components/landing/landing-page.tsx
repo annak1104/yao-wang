@@ -13,7 +13,6 @@ import {
   SunMedium,
 } from "lucide-react";
 import { useForm } from "react-hook-form";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -28,8 +27,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toaster";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SectionHeading } from "@/components/landing/section-heading";
+import {
+  defaultDoctors,
+  defaultPromotions,
+  defaultServices,
+} from "@/lib/default-data";
 import { contactSchema, type ContactInput } from "@/lib/schemas";
-import { useYaoWangStore } from "@/lib/store";
 
 const fadeUp = {
   initial: { opacity: 0, y: 22 },
@@ -39,7 +42,6 @@ const fadeUp = {
 };
 
 export function LandingPage() {
-  const { services, doctors, promotions } = useYaoWangStore();
   const { toast } = useToast();
   const {
     register,
@@ -77,7 +79,7 @@ export function LandingPage() {
           className="container flex h-16 items-center justify-between"
           aria-label="Primary navigation"
         >
-          <Link
+          <a
             href="/"
             className="font-serif text-2xl w-12 h-12 font-semibold text-pine dark:text-cream"
           >
@@ -86,7 +88,7 @@ export function LandingPage() {
               alt="Логотип Яо Ван"
               className="h-full rounded-md w-full object-cover"
             />
-          </Link>
+          </a>
           <div className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
             <a
               href="#services"
@@ -106,12 +108,6 @@ export function LandingPage() {
             >
               Контакти
             </a>
-            <Link
-              href="/admin"
-              className="hover:text-pine dark:hover:text-cream"
-            >
-              Адмін
-            </Link>
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
@@ -137,15 +133,21 @@ export function LandingPage() {
             <h1 className="max-w-4xl font-serif text-5xl font-semibold leading-tight text-pine dark:text-cream md:text-7xl">
               Яо Ван - Центр традиційної китайської медицини
             </h1>
+            <h2 className="mt-4 text-xl text-muted-foreground">
+              Акупунктура • Фітотерапія • Масаж Туй На • Діагностика
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              📍 Луцьк, Україна
+            </p>
             <p className="mt-6 max-w-xl text-lg leading-8 text-muted-foreground">
-              Спокійний центр акупунктури, фітотерапії, масажу Туй На та
-              діагностики, заснований на балансі інь-ян і уважному сучасному
-              догляді.
+              Центр традиційної китайської медицини в Луцьку: акупунктура,
+              фітотерапія, масаж Туй На та діагностика. Допомагаємо відновити
+              баланс організму природними методами.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
                 <a href="#contact">
-                  Записатися на консультацію <ArrowRight className="h-4 w-4" />
+                  Записатися на консультацію в Луцьку <ArrowRight className="h-4 w-4" />
                 </a>
               </Button>
               <Button asChild variant="outline" size="lg">
@@ -225,7 +227,7 @@ export function LandingPage() {
             description="Сфокусовані терапії відповідно до вашого тіла, сезону та цілей догляду."
           />
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {services.map((service) => (
+            {defaultServices.map((service) => (
               <motion.div key={service.id} {...fadeUp}>
                 <Card className="h-full shadow-soft">
                   <CardHeader>
@@ -251,7 +253,7 @@ export function LandingPage() {
           description="Досвідчені практики з глибокою основою у традиційній китайській медицині."
         />
         <div className="grid gap-6 md:grid-cols-3">
-          {doctors.map((doctor) => (
+          {defaultDoctors.map((doctor) => (
             <motion.article
               key={doctor.id}
               {...fadeUp}
@@ -286,7 +288,7 @@ export function LandingPage() {
             description="Сезонні поради, оновлення центру та спеціальні пропозиції."
           />
           <div className="grid gap-5 md:grid-cols-3">
-            {promotions.map((promotion) => (
+            {defaultPromotions.map((promotion) => (
               <motion.div key={promotion.id} {...fadeUp}>
                 <Card className="h-full shadow-soft">
                   <CardHeader>
