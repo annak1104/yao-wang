@@ -30,13 +30,106 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toaster";
-import {
-  defaultDoctors,
-  defaultFaqs,
-  defaultReviews,
-  defaultServices,
-} from "@/lib/default-data";
+import { defaultFaqs } from "@/lib/default-data";
 import { contactSchema, type ContactInput } from "@/lib/schemas";
+
+type IconName = "leaf" | "sparkles" | "stethoscope" | "sun";
+
+export type HeroContent = {
+  badge: string;
+  title: string;
+  subtitle: string;
+  body: string;
+  primaryButtonText: string;
+  secondaryButtonText: string;
+  imageSrc: string;
+  imageAlt: string;
+  overlayQuote: string;
+  overlaySubtext: string;
+};
+
+export type SectionHeadingContent = {
+  eyebrow: string;
+  title: string;
+  description: string;
+};
+
+export type BenefitContent = {
+  id: string;
+  label: string;
+  icon: IconName;
+};
+
+export type ServiceContent = {
+  id: string;
+  title: string;
+  description: string;
+  price: string;
+};
+
+export type DoctorContent = {
+  id: string;
+  name: string;
+  specialization: string;
+  experience: string;
+  photo: string;
+  photoAlt: string;
+};
+
+export type ReviewContent = {
+  id: string;
+  name: string;
+  city: string;
+  text: string;
+};
+
+export type ContactContent = {
+  eyebrow: string;
+  title: string;
+  phone: string;
+  phoneDisplay: string;
+  address: string;
+  hours: string;
+  nameLabel: string;
+  phoneLabel: string;
+  messageLabel: string;
+  submitLabel: string;
+};
+
+export type FooterContent = {
+  businessName: string;
+  tagline: string;
+  addressLine1: string;
+  addressLine2: string;
+  addressLine3: string;
+  phone: string;
+  phoneDisplay: string;
+  hours: string;
+};
+
+export type LandingPageContent = {
+  hero: HeroContent;
+  about: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    benefits: BenefitContent[];
+  };
+  services: {
+    heading: SectionHeadingContent;
+    items: ServiceContent[];
+  };
+  doctors: {
+    heading: SectionHeadingContent;
+    items: DoctorContent[];
+  };
+  reviews: {
+    heading: SectionHeadingContent;
+    items: ReviewContent[];
+  };
+  contact: ContactContent;
+  footer: FooterContent;
+};
 
 const fadeUp = {
   initial: { opacity: 0, y: 22 },
@@ -45,7 +138,15 @@ const fadeUp = {
   transition: { duration: 0.55, ease: "easeOut" as const },
 };
 
-export function LandingPage() {
+const benefitIcons = {
+  leaf: Leaf,
+  sparkles: Sparkles,
+  stethoscope: Stethoscope,
+  sun: SunMedium,
+};
+
+export function LandingPage({ content }: { content: LandingPageContent }) {
+  const { hero, about, services, doctors, reviews, contact, footer } = content;
   const { toast } = useToast();
   const {
     register,
@@ -60,17 +161,15 @@ export function LandingPage() {
       "@graph": [
         {
           "@type": "MedicalBusiness",
-          name: "Яо Ван",
-          description:
-            "Центр традиційної китайської медицини в Луцьку: акупунктура, фітотерапія, масаж Туй На та діагностика.",
-          telephone: "+380501013879",
+          name: footer.businessName,
+          description: footer.tagline || hero.body,
+          telephone: contact.phone,
           address: {
             "@type": "PostalAddress",
-            streetAddress: "вулиця Данила Галицького, 14",
-            addressLocality: "Луцьк",
+            streetAddress: contact.address,
             addressCountry: "UA",
           },
-          openingHours: "Mo-Fr 09:00-19:00",
+          openingHours: contact.hours,
         },
         {
           "@type": "FAQPage",
@@ -85,7 +184,7 @@ export function LandingPage() {
         },
       ],
     }),
-    [],
+    [contact.address, contact.hours, contact.phone, footer.businessName, footer.tagline, hero.body],
   );
 
   async function onSubmit(values: ContactInput) {
@@ -169,28 +268,26 @@ export function LandingPage() {
           >
             <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-gold/30 bg-card/70 px-4 py-2 text-sm text-gold shadow-sm">
               <Sparkles className="h-4 w-4 shrink-0" />
-              Цілісне зцілення, баланс, природна терапія
+              {hero.badge}
             </p>
             <h1 className="max-w-4xl font-serif text-5xl font-semibold leading-tight text-pine dark:text-cream md:text-7xl">
-              Яо Ван - Центр традиційної китайської медицини
+              {hero.title}
             </h1>
             <h2 className="mt-4 text-xl text-muted-foreground">
-              Акупунктура, фітотерапія, масаж Туй На та діагностика в Луцьку
+              {hero.subtitle}
             </h2>
             <p className="mt-6 max-w-xl text-lg leading-8 text-muted-foreground">
-              Допомагаємо відновити баланс організму природними методами,
-              поєднуючи традиційну діагностику з уважним персональним планом
-              догляду.
+              {hero.body}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
                 <a href="#contact">
-                  Записатися на консультацію у Луцьку
+                  {hero.primaryButtonText}
                   <ArrowRight className="h-4 w-4" />
                 </a>
               </Button>
               <Button asChild variant="outline" size="lg">
-                <a href="#services">Переглянути послуги</a>
+                <a href="#services">{hero.secondaryButtonText}</a>
               </Button>
             </div>
           </motion.div>
@@ -202,17 +299,17 @@ export function LandingPage() {
           >
             <div className="aspect-[4/5] overflow-hidden rounded-lg border border-gold/25 bg-card shadow-soft">
               <img
-                src="https://www.image2url.com/r2/default/images/1778396121971-109cb289-467e-45b5-bacf-f7a8c57ce8db.webp"
-                alt="Інгредієнти китайської фітотерапії на лікувальному столі"
+                src={hero.imageSrc}
+                alt={hero.imageAlt}
                 className="h-full w-full object-cover"
               />
             </div>
             <div className="absolute -bottom-6 left-4 right-4 rounded-lg border bg-pine/92 p-5 shadow-soft backdrop-blur sm:left-6 sm:right-6">
               <p className="font-serif text-2xl text-cream">
-                Ці рухається там, де є уважна турбота.
+                {hero.overlayQuote}
               </p>
               <p className="mt-2 text-sm text-cream/80">
-                Плани лікування для тіла, розуму та сезону.
+                {hero.overlaySubtext}
               </p>
             </div>
           </motion.div>
@@ -226,34 +323,31 @@ export function LandingPage() {
         >
           <div>
             <p className="mb-3 text-sm font-semibold uppercase tracking-[0.24em] text-gold">
-              Філософія
+              {about.eyebrow}
             </p>
             <h2 className="font-serif text-4xl font-semibold text-pine dark:text-cream md:text-5xl">
-              Баланс як щоденна практика
+              {about.title}
             </h2>
             <p className="mt-5 leading-8 text-muted-foreground">
-              Ми працюємо з інь-ян, потоком меридіанів і конституційними
-              особливостями, щоб допомогти тілу повернутися до власного ритму.
-              Кожен візит поєднує традиційну діагностику з практичними порадами
-              щодо сну, харчування, руху та відновлення.
+              {about.body}
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
-            {[
-              { label: "Інь-Ян", Icon: SunMedium },
-              { label: "Потік енергії", Icon: Leaf },
-              { label: "Діагностика", Icon: Stethoscope },
-            ].map(({ label, Icon }) => (
-              <Card
-                key={label}
-                className="bg-card/80 p-6 text-center shadow-soft"
-              >
-                <Icon className="mx-auto h-8 w-8 text-gold" />
-                <p className="mt-4 font-serif text-2xl text-pine dark:text-cream">
-                  {label}
-                </p>
-              </Card>
-            ))}
+            {about.benefits.map(({ id, label, icon }) => {
+              const Icon = benefitIcons[icon] || Sparkles;
+
+              return (
+                <Card
+                  key={id}
+                  className="bg-card/80 p-6 text-center shadow-soft"
+                >
+                  <Icon className="mx-auto h-8 w-8 text-gold" />
+                  <p className="mt-4 font-serif text-2xl text-pine dark:text-cream">
+                    {label}
+                  </p>
+                </Card>
+              );
+            })}
           </div>
         </motion.div>
       </section>
@@ -261,12 +355,12 @@ export function LandingPage() {
       <section id="services" className="bg-cream/70 py-20 dark:bg-secondary/30">
         <div className="container">
           <SectionHeading
-            eyebrow="Терапії"
-            title="Послуги"
-            description="Сфокусовані терапії відповідно до вашого тіла, сезону та цілей догляду."
+            eyebrow={services.heading.eyebrow}
+            title={services.heading.title}
+            description={services.heading.description}
           />
           <div className="grid items-stretch gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {defaultServices.map((service) => (
+            {services.items.map((service) => (
               <motion.div key={service.id} {...fadeUp} className="h-full">
                 <Card className="flex h-full flex-col shadow-soft">
                   <CardHeader className="grow">
@@ -289,12 +383,12 @@ export function LandingPage() {
 
       <section id="doctors" className="container py-20">
         <SectionHeading
-          eyebrow="Фахівці"
-          title="Лікарі"
-          description="Досвідчені практики з глибокою основою у традиційній китайській медицині."
+          eyebrow={doctors.heading.eyebrow}
+          title={doctors.heading.title}
+          description={doctors.heading.description}
         />
         <div className="grid items-stretch gap-6 md:grid-cols-3">
-          {defaultDoctors.map((doctor) => (
+          {doctors.items.map((doctor) => (
             <motion.article
               key={doctor.id}
               {...fadeUp}
@@ -302,7 +396,7 @@ export function LandingPage() {
             >
               <img
                 src={doctor.photo}
-                alt={doctor.name}
+                alt={doctor.photoAlt}
                 className="h-72 w-full object-cover"
               />
               <div className="flex grow flex-col p-6">
@@ -313,7 +407,7 @@ export function LandingPage() {
                   {doctor.specialization}
                 </p>
                 <p className="mt-auto pt-4 text-sm font-medium text-gold">
-                  {doctor.experience} досвіду
+                  {doctor.experience}
                 </p>
               </div>
             </motion.article>
@@ -324,12 +418,12 @@ export function LandingPage() {
       <section id="reviews" className="bg-cream/70 py-20 dark:bg-secondary/30">
         <div className="container">
           <SectionHeading
-            eyebrow="Досвід пацієнтів"
-            title="Відгуки"
-            description="Короткі історії людей, які звернулися до центру за підтримкою та відновленням."
+            eyebrow={reviews.heading.eyebrow}
+            title={reviews.heading.title}
+            description={reviews.heading.description}
           />
           <div className="grid items-stretch gap-5 md:grid-cols-3">
-            {defaultReviews.map((review) => (
+            {reviews.items.map((review) => (
               <motion.article key={review.id} {...fadeUp} className="h-full">
                 <Card className="flex h-full flex-col shadow-soft">
                   <CardHeader className="grow">
@@ -380,23 +474,23 @@ export function LandingPage() {
       >
         <motion.div {...fadeUp}>
           <p className="mb-3 text-sm font-semibold uppercase tracking-[0.24em] text-gold">
-            Консультація
+            {contact.eyebrow}
           </p>
           <h2 className="font-serif text-4xl font-semibold text-pine dark:text-cream md:text-5xl">
-            Зробіть спокійний перший крок
+            {contact.title}
           </h2>
           <div className="mt-8 grid gap-4 text-muted-foreground">
-            <a href="tel:+380501013879" className="flex items-center gap-3">
+            <a href={`tel:${contact.phone}`} className="flex items-center gap-3">
               <Phone className="h-5 w-5 shrink-0 text-gold" />
-              +380 50 101 38 79
+              {contact.phoneDisplay}
             </a>
             <p className="flex items-center gap-3">
               <MapPin className="h-5 w-5 shrink-0 text-gold" />
-              вулиця Данила Галицького, 14, м. Луцьк
+              {contact.address}
             </p>
             <p className="flex items-center gap-3">
               <CalendarDays className="h-5 w-5 shrink-0 text-gold" />
-              Пн-Пт, 9:00-19:00
+              {contact.hours}
             </p>
           </div>
         </motion.div>
@@ -407,7 +501,7 @@ export function LandingPage() {
         >
           <div className="grid gap-5">
             <div className="grid gap-2">
-              <Label htmlFor="name">Ім'я</Label>
+              <Label htmlFor="name">{contact.nameLabel}</Label>
               <Input
                 id="name"
                 {...register("name")}
@@ -420,7 +514,7 @@ export function LandingPage() {
               ) : null}
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="phone">Телефон</Label>
+              <Label htmlFor="phone">{contact.phoneLabel}</Label>
               <Input
                 id="phone"
                 {...register("phone")}
@@ -433,7 +527,7 @@ export function LandingPage() {
               ) : null}
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="message">Повідомлення</Label>
+              <Label htmlFor="message">{contact.messageLabel}</Label>
               <Textarea
                 id="message"
                 {...register("message")}
@@ -446,7 +540,7 @@ export function LandingPage() {
               ) : null}
             </div>
             <Button type="submit" disabled={isSubmitting}>
-              Надіслати запит
+              {contact.submitLabel}
             </Button>
           </div>
         </motion.form>
@@ -455,22 +549,21 @@ export function LandingPage() {
       <footer className="border-t bg-pine py-10 text-cream">
         <div className="container grid gap-8 md:grid-cols-3">
           <div>
-            <p className="font-serif text-3xl font-semibold">Яо Ван</p>
-            <p className="mt-3 text-cream/70">
-              Центр традиційної китайської медицини
+            <p className="font-serif text-3xl font-semibold">
+              {footer.businessName}
             </p>
+            <p className="mt-3 text-cream/70">{footer.tagline}</p>
           </div>
           <p className="text-cream/80">
-            вулиця Данила Галицького, 14
+            {footer.addressLine1}
             <br />
-            Луцьк, Волинська область
+            {footer.addressLine2}
             <br />
-            +38 050 101 3879
+            {footer.addressLine3}
+            <br />
+            {footer.phoneDisplay || footer.phone}
           </p>
-          <p className="whitespace-pre-line text-cream/80">
-            Понеділок-п'ятниця: 9:00-19:00{"\n"}Субота: зачинено{"\n"}Неділя:
-            зачинено
-          </p>
+          <p className="whitespace-pre-line text-cream/80">{footer.hours}</p>
         </div>
       </footer>
     </main>

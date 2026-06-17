@@ -1,26 +1,7 @@
-import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ToastProvider } from "@/components/ui/toaster";
-
-export const metadata: Metadata = {
-  title: "Яо Ван - Центр традиційної китайської медицини",
-  description:
-    "Цілісна китайська медицина, акупунктура, фітотерапія, масаж Туй На та діагностика для природного балансу.",
-  keywords: [
-    "традиційна китайська медицина",
-    "акупунктура",
-    "фітотерапія",
-    "Туй На",
-    "Yao Wang",
-    "Яо Ван",
-  ],
-  icons: {
-    icon: "/public/favicon.jpg",
-    shortcut: "/favicon.jpg",
-    apple: "/favicon.jpg",
-  },
-};
+import { SanityLive } from "@/sanity/lib/live";
 
 export default function RootLayout({
   children,
@@ -31,6 +12,7 @@ export default function RootLayout({
         <ThemeProvider>
           <ToastProvider>{children}</ToastProvider>
         </ThemeProvider>
+        <SanityLive />
       </body>
     </html>
   );
