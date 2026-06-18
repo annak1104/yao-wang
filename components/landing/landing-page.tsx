@@ -30,13 +30,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toaster";
-import {
-  defaultDoctors,
-  defaultFaqs,
-  defaultReviews,
-  defaultServices,
-} from "@/lib/default-data";
 import { contactSchema, type ContactInput } from "@/lib/schemas";
+import { urlForImage } from "@/sanity/image";
+import type { EditableImage, HomePageContent, SanityImageValue, SiteSettings } from "@/types";
 
 const fadeUp = {
   initial: { opacity: 0, y: 22 },
@@ -45,7 +41,41 @@ const fadeUp = {
   transition: { duration: 0.55, ease: "easeOut" as const },
 };
 
-export function LandingPage() {
+const principleIcons = {
+  sun: SunMedium,
+  leaf: Leaf,
+  stethoscope: Stethoscope,
+};
+
+type ImageSourceValue = EditableImage & {
+  logo?: SanityImageValue;
+  logoUrl?: string;
+};
+
+function imageSrc(value: ImageSourceValue) {
+  const image = value.image || value.logo;
+
+  if (image?.asset) {
+    return urlForImage(image).url();
+  }
+
+  if ("imageUrl" in value && value.imageUrl) {
+    return value.imageUrl;
+  }
+
+  if ("logoUrl" in value && value.logoUrl) {
+    return value.logoUrl;
+  }
+
+  return "";
+}
+
+type LandingPageProps = {
+  content: HomePageContent;
+  siteSettings: SiteSettings;
+};
+
+export function LandingPage({ content, siteSettings }: LandingPageProps) {
   const { toast } = useToast();
   const {
     register,
@@ -60,21 +90,20 @@ export function LandingPage() {
       "@graph": [
         {
           "@type": "MedicalBusiness",
-          name: "Яо Ван",
-          description:
-            "Центр традиційної китайської медицини в Луцьку: акупунктура, фітотерапія, масаж Туй На та діагностика.",
-          telephone: "+380501013879",
+          name: siteSettings.title,
+          description: siteSettings.description,
+          telephone: siteSettings.business.phone,
           address: {
             "@type": "PostalAddress",
-            streetAddress: "вулиця Данила Галицького, 14",
-            addressLocality: "Луцьк",
-            addressCountry: "UA",
+            streetAddress: siteSettings.business.streetAddress,
+            addressLocality: siteSettings.business.city,
+            addressCountry: siteSettings.business.country,
           },
-          openingHours: "Mo-Fr 09:00-19:00",
+          openingHours: siteSettings.business.openingHours,
         },
         {
           "@type": "FAQPage",
-          mainEntity: defaultFaqs.map((faq) => ({
+          mainEntity: content.faq.items.map((faq) => ({
             "@type": "Question",
             name: faq.question,
             acceptedAnswer: {
@@ -85,7 +114,7 @@ export function LandingPage() {
         },
       ],
     }),
-    [],
+    [content.faq.items, siteSettings],
   );
 
   async function onSubmit(values: ContactInput) {
@@ -128,32 +157,26 @@ export function LandingPage() {
             aria-label="Яо Ван - на головну"
           >
             <img
-              src="https://www.image2url.com/r2/default/images/1778408721706-e499d2cd-e506-4d03-b096-4db03d65eece.jpg"
-              alt=""
+              src={imageSrc(siteSettings)}
+              alt={siteSettings.logo?.alt || ""}
               className="h-full w-full rounded-md object-cover"
             />
           </a>
           <div className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
-            <a href="#services" className="hover:text-pine dark:hover:text-cream">
-              Послуги
-            </a>
-            <a href="#doctors" className="hover:text-pine dark:hover:text-cream">
-              Лікарі
-            </a>
-            <a href="#reviews" className="hover:text-pine dark:hover:text-cream">
-              Відгуки
-            </a>
-            <a href="#faq" className="hover:text-pine dark:hover:text-cream">
-              FAQ
-            </a>
-            <a href="#contact" className="hover:text-pine dark:hover:text-cream">
-              Контакти
-            </a>
+            {siteSettings.navigation.map((item) => (
+              <a
+                key={item.id || item.href}
+                href={item.href}
+                className="hover:text-pine dark:hover:text-cream"
+              >
+                {item.label}
+              </a>
+            ))}
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <Button asChild className="hidden sm:inline-flex">
-              <a href="#contact">Запис</a>
+              <a href={siteSettings.headerCta.href}>{siteSettings.headerCta.label}</a>
             </Button>
           </div>
         </nav>
@@ -169,28 +192,26 @@ export function LandingPage() {
           >
             <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-gold/30 bg-card/70 px-4 py-2 text-sm text-gold shadow-sm">
               <Sparkles className="h-4 w-4 shrink-0" />
-              Цілісне зцілення, баланс, природна терапія
+              {content.hero.badge}
             </p>
             <h1 className="max-w-4xl font-serif text-5xl font-semibold leading-tight text-pine dark:text-cream md:text-7xl">
-              Яо Ван - Центр традиційної китайської медицини
+              {content.hero.title}
             </h1>
             <h2 className="mt-4 text-xl text-muted-foreground">
-              Акупунктура, фітотерапія, масаж Туй На та діагностика в Луцьку
+              {content.hero.subtitle}
             </h2>
             <p className="mt-6 max-w-xl text-lg leading-8 text-muted-foreground">
-              Допомагаємо відновити баланс організму природними методами,
-              поєднуючи традиційну діагностику з уважним персональним планом
-              догляду.
+              {content.hero.description}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
-                <a href="#contact">
-                  Записатися на консультацію у Луцьку
+                <a href={content.hero.primaryCta.href}>
+                  {content.hero.primaryCta.label}
                   <ArrowRight className="h-4 w-4" />
                 </a>
               </Button>
               <Button asChild variant="outline" size="lg">
-                <a href="#services">Переглянути послуги</a>
+                <a href={content.hero.secondaryCta.href}>{content.hero.secondaryCta.label}</a>
               </Button>
             </div>
           </motion.div>
@@ -202,17 +223,17 @@ export function LandingPage() {
           >
             <div className="aspect-[4/5] overflow-hidden rounded-lg border border-gold/25 bg-card shadow-soft">
               <img
-                src="https://www.image2url.com/r2/default/images/1778396121971-109cb289-467e-45b5-bacf-f7a8c57ce8db.webp"
-                alt="Інгредієнти китайської фітотерапії на лікувальному столі"
+                src={imageSrc(content.hero)}
+                alt={content.hero.image?.alt || content.hero.imageAlt || ""}
                 className="h-full w-full object-cover"
               />
             </div>
             <div className="absolute -bottom-6 left-4 right-4 rounded-lg border bg-pine/92 p-5 shadow-soft backdrop-blur sm:left-6 sm:right-6">
               <p className="font-serif text-2xl text-cream">
-                Ці рухається там, де є уважна турбота.
+                {content.hero.quote.text}
               </p>
               <p className="mt-2 text-sm text-cream/80">
-                Плани лікування для тіла, розуму та сезону.
+                {content.hero.quote.description}
               </p>
             </div>
           </motion.div>
@@ -226,26 +247,21 @@ export function LandingPage() {
         >
           <div>
             <p className="mb-3 text-sm font-semibold uppercase tracking-[0.24em] text-gold">
-              Філософія
+              {content.about.eyebrow}
             </p>
             <h2 className="font-serif text-4xl font-semibold text-pine dark:text-cream md:text-5xl">
-              Баланс як щоденна практика
+              {content.about.title}
             </h2>
             <p className="mt-5 leading-8 text-muted-foreground">
-              Ми працюємо з інь-ян, потоком меридіанів і конституційними
-              особливостями, щоб допомогти тілу повернутися до власного ритму.
-              Кожен візит поєднує традиційну діагностику з практичними порадами
-              щодо сну, харчування, руху та відновлення.
+              {content.about.body}
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
-            {[
-              { label: "Інь-Ян", Icon: SunMedium },
-              { label: "Потік енергії", Icon: Leaf },
-              { label: "Діагностика", Icon: Stethoscope },
-            ].map(({ label, Icon }) => (
+            {content.about.principles.map(({ id, label, icon }) => {
+              const Icon = principleIcons[icon] || Leaf;
+              return (
               <Card
-                key={label}
+                key={id}
                 className="bg-card/80 p-6 text-center shadow-soft"
               >
                 <Icon className="mx-auto h-8 w-8 text-gold" />
@@ -253,7 +269,8 @@ export function LandingPage() {
                   {label}
                 </p>
               </Card>
-            ))}
+              );
+            })}
           </div>
         </motion.div>
       </section>
@@ -261,12 +278,12 @@ export function LandingPage() {
       <section id="services" className="bg-cream/70 py-20 dark:bg-secondary/30">
         <div className="container">
           <SectionHeading
-            eyebrow="Терапії"
-            title="Послуги"
-            description="Сфокусовані терапії відповідно до вашого тіла, сезону та цілей догляду."
+            eyebrow={content.services.eyebrow}
+            title={content.services.title}
+            description={content.services.description}
           />
           <div className="grid items-stretch gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {defaultServices.map((service) => (
+            {content.services.items.map((service) => (
               <motion.div key={service.id} {...fadeUp} className="h-full">
                 <Card className="flex h-full flex-col shadow-soft">
                   <CardHeader className="grow">
@@ -289,20 +306,20 @@ export function LandingPage() {
 
       <section id="doctors" className="container py-20">
         <SectionHeading
-          eyebrow="Фахівці"
-          title="Лікарі"
-          description="Досвідчені практики з глибокою основою у традиційній китайській медицині."
+          eyebrow={content.doctors.eyebrow}
+          title={content.doctors.title}
+          description={content.doctors.description}
         />
         <div className="grid items-stretch gap-6 md:grid-cols-3">
-          {defaultDoctors.map((doctor) => (
+          {content.doctors.items.map((doctor) => (
             <motion.article
               key={doctor.id}
               {...fadeUp}
               className="flex h-full flex-col overflow-hidden rounded-lg border bg-card shadow-soft"
             >
               <img
-                src={doctor.photo}
-                alt={doctor.name}
+                src={imageSrc(doctor) || doctor.photo}
+                alt={doctor.image?.alt || doctor.imageAlt || doctor.name}
                 className="h-72 w-full object-cover"
               />
               <div className="flex grow flex-col p-6">
@@ -324,12 +341,12 @@ export function LandingPage() {
       <section id="reviews" className="bg-cream/70 py-20 dark:bg-secondary/30">
         <div className="container">
           <SectionHeading
-            eyebrow="Досвід пацієнтів"
-            title="Відгуки"
-            description="Короткі історії людей, які звернулися до центру за підтримкою та відновленням."
+            eyebrow={content.reviews.eyebrow}
+            title={content.reviews.title}
+            description={content.reviews.description}
           />
           <div className="grid items-stretch gap-5 md:grid-cols-3">
-            {defaultReviews.map((review) => (
+            {content.reviews.items.map((review) => (
               <motion.article key={review.id} {...fadeUp} className="h-full">
                 <Card className="flex h-full flex-col shadow-soft">
                   <CardHeader className="grow">
@@ -353,12 +370,12 @@ export function LandingPage() {
 
       <section id="faq" className="container py-20">
         <SectionHeading
-          eyebrow="Питання"
-          title="FAQ"
-          description="Відповіді на найчастіші питання перед першим візитом до центру Яо Ван."
+          eyebrow={content.faq.eyebrow}
+          title={content.faq.title}
+          description={content.faq.description}
         />
         <div className="mx-auto grid max-w-4xl gap-3">
-          {defaultFaqs.map((faq) => (
+          {content.faq.items.map((faq) => (
             <motion.details
               key={faq.id}
               {...fadeUp}
@@ -380,23 +397,23 @@ export function LandingPage() {
       >
         <motion.div {...fadeUp}>
           <p className="mb-3 text-sm font-semibold uppercase tracking-[0.24em] text-gold">
-            Консультація
+            {content.contact.eyebrow}
           </p>
           <h2 className="font-serif text-4xl font-semibold text-pine dark:text-cream md:text-5xl">
-            Зробіть спокійний перший крок
+            {content.contact.title}
           </h2>
           <div className="mt-8 grid gap-4 text-muted-foreground">
-            <a href="tel:+380501013879" className="flex items-center gap-3">
+            <a href={siteSettings.business.phoneHref} className="flex items-center gap-3">
               <Phone className="h-5 w-5 shrink-0 text-gold" />
-              +380 50 101 38 79
+              {siteSettings.business.phone}
             </a>
             <p className="flex items-center gap-3">
               <MapPin className="h-5 w-5 shrink-0 text-gold" />
-              вулиця Данила Галицького, 14, м. Луцьк
+              {siteSettings.business.streetAddress}, м. {siteSettings.business.city}
             </p>
             <p className="flex items-center gap-3">
               <CalendarDays className="h-5 w-5 shrink-0 text-gold" />
-              Пн-Пт, 9:00-19:00
+              {siteSettings.business.displayHours}
             </p>
           </div>
         </motion.div>
@@ -446,7 +463,7 @@ export function LandingPage() {
               ) : null}
             </div>
             <Button type="submit" disabled={isSubmitting}>
-              Надіслати запит
+              {content.contact.submitLabel}
             </Button>
           </div>
         </motion.form>
@@ -455,21 +472,14 @@ export function LandingPage() {
       <footer className="border-t bg-pine py-10 text-cream">
         <div className="container grid gap-8 md:grid-cols-3">
           <div>
-            <p className="font-serif text-3xl font-semibold">Яо Ван</p>
+            <p className="font-serif text-3xl font-semibold">{siteSettings.footer.title}</p>
             <p className="mt-3 text-cream/70">
-              Центр традиційної китайської медицини
+              {siteSettings.footer.description}
             </p>
           </div>
-          <p className="text-cream/80">
-            вулиця Данила Галицького, 14
-            <br />
-            Луцьк, Волинська область
-            <br />
-            +38 050 101 3879
-          </p>
+          <p className="whitespace-pre-line text-cream/80">{siteSettings.footer.address}</p>
           <p className="whitespace-pre-line text-cream/80">
-            Понеділок-п'ятниця: 9:00-19:00{"\n"}Субота: зачинено{"\n"}Неділя:
-            зачинено
+            {siteSettings.footer.hours}
           </p>
         </div>
       </footer>

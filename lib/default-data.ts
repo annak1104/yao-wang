@@ -1,4 +1,4 @@
-import type { Doctor, FaqItem, Review, Service } from "@/types";
+import type { Doctor, FaqItem, HomePageContent, Review, Service, SiteSettings } from "@/types";
 
 export const defaultServices: Service[] = [
   {
@@ -116,3 +116,108 @@ export const defaultFaqs: FaqItem[] = [
       "Ми працюємо у Луцьку за адресою: вулиця Данила Галицького, 14. Записатися можна телефоном або через форму на сайті.",
   },
 ];
+
+export const defaultSiteSettings: SiteSettings = {
+  title: "Яо Ван",
+  description: "Центр традиційної китайської медицини",
+  logoUrl:
+    "https://www.image2url.com/r2/default/images/1778408721706-e499d2cd-e506-4d03-b096-4db03d65eece.jpg",
+  navigation: [
+    { id: "services", label: "Послуги", href: "#services" },
+    { id: "doctors", label: "Лікарі", href: "#doctors" },
+    { id: "reviews", label: "Відгуки", href: "#reviews" },
+    { id: "faq", label: "FAQ", href: "#faq" },
+    { id: "contact", label: "Контакти", href: "#contact" },
+  ],
+  headerCta: { label: "Запис", href: "#contact" },
+  business: {
+    phone: "+380 50 101 38 79",
+    phoneHref: "tel:+380501013879",
+    streetAddress: "вулиця Данила Галицького, 14",
+    city: "Луцьк",
+    region: "Волинська область",
+    country: "UA",
+    openingHours: "Mo-Fr 09:00-19:00",
+    displayHours: "Пн-Пт, 9:00-19:00",
+  },
+  footer: {
+    title: "Яо Ван",
+    description: "Центр традиційної китайської медицини",
+    address: "вулиця Данила Галицького, 14\nЛуцьк, Волинська область\n+38 050 101 3879",
+    hours: "Понеділок-п'ятниця: 9:00-19:00\nСубота: зачинено\nНеділя: зачинено",
+  },
+};
+
+export const defaultHomePageContent: HomePageContent = {
+  seo: {
+    title: "Яо Ван - Центр традиційної китайської медицини",
+    description:
+      "Цілісна китайська медицина, акупунктура, фітотерапія, масаж Туй На та діагностика для природного балансу.",
+    keywords: [
+      "традиційна китайська медицина",
+      "акупунктура",
+      "фітотерапія",
+      "Туй На",
+      "Yao Wang",
+      "Яо Ван",
+    ],
+  },
+  hero: {
+    badge: "Цілісне зцілення, баланс, природна терапія",
+    title: "Яо Ван - Центр традиційної китайської медицини",
+    subtitle: "Акупунктура, фітотерапія, масаж Туй На та діагностика в Луцьку",
+    description:
+      "Допомагаємо відновити баланс організму природними методами, поєднуючи традиційну діагностику з уважним персональним планом догляду.",
+    imageUrl:
+      "https://www.image2url.com/r2/default/images/1778396121971-109cb289-467e-45b5-bacf-f7a8c57ce8db.webp",
+    imageAlt: "Інгредієнти китайської фітотерапії на лікувальному столі",
+    primaryCta: { label: "Записатися на консультацію у Луцьку", href: "#contact" },
+    secondaryCta: { label: "Переглянути послуги", href: "#services" },
+    quote: {
+      text: "Ці рухається там, де є уважна турбота.",
+      description: "Плани лікування для тіла, розуму та сезону.",
+    },
+  },
+  about: {
+    eyebrow: "Філософія",
+    title: "Баланс як щоденна практика",
+    description: "",
+    body:
+      "Ми працюємо з інь-ян, потоком меридіанів і конституційними особливостями, щоб допомогти тілу повернутися до власного ритму. Кожен візит поєднує традиційну діагностику з практичними порадами щодо сну, харчування, руху та відновлення.",
+    principles: [
+      { id: "yin-yang", label: "Інь-Ян", icon: "sun" },
+      { id: "energy-flow", label: "Потік енергії", icon: "leaf" },
+      { id: "diagnostics", label: "Діагностика", icon: "stethoscope" },
+    ],
+  },
+  services: {
+    eyebrow: "Терапії",
+    title: "Послуги",
+    description: "Сфокусовані терапії відповідно до вашого тіла, сезону та цілей догляду.",
+    items: defaultServices,
+  },
+  doctors: {
+    eyebrow: "Фахівці",
+    title: "Лікарі",
+    description: "Досвідчені практики з глибокою основою у традиційній китайській медицині.",
+    items: defaultDoctors,
+  },
+  reviews: {
+    eyebrow: "Досвід пацієнтів",
+    title: "Відгуки",
+    description:
+      "Короткі історії людей, які звернулися до центру за підтримкою та відновленням.",
+    items: defaultReviews,
+  },
+  faq: {
+    eyebrow: "Питання",
+    title: "FAQ",
+    description: "Відповіді на найчастіші питання перед першим візитом до центру Яо Ван.",
+    items: defaultFaqs,
+  },
+  contact: {
+    eyebrow: "Консультація",
+    title: "Зробіть спокійний перший крок",
+    submitLabel: "Надіслати запит",
+  },
+};
